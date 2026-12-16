@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帰り道まで、キャンパスライフ。｜京都産業大学</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--green:#355c49;--deep:#203d31;--cream:#f7f5ee;--orange:#e9a45b;--text:#343c35;--muted:#788078;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--text);font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+button{font:inherit;cursor:pointer}a{color:inherit}
+header{position:absolute;top:0;left:0;z-index:1000;width:100%;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;color:white}
+.logo{font-weight:800;letter-spacing:.08em;font-size:15px}.logo span{display:block;font-size:10px;font-weight:400;opacity:.8}
+.hero{min-height:570px;height:75vh;max-height:760px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;color:white;background:linear-gradient(rgba(25,49,39,.45),rgba(25,49,39,.62)),url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85") center 48%/cover}
+.hero-content{padding:30px 20px;animation:fadeIn 1.2s ease}.eyebrow{letter-spacing:.25em;font-size:12px;margin-bottom:30px}
+.hero h1{font-family:"Yu Mincho","Noto Serif JP",serif;font-size:clamp(35px,6vw,66px);line-height:1.5;letter-spacing:.08em;margin:0}
+.hero p{line-height:2;font-size:14px;margin:25px 0 35px}
+.primary-btn{display:inline-block;background:var(--orange);color:#fff;border:none;padding:16px 42px;border-radius:40px;font-weight:bold;transition:.25s}
+.primary-btn:hover{transform:translateY(-3px);background:#d99043}.scroll{position:absolute;bottom:25px;font-size:10px;letter-spacing:.2em}
+.intro{text-align:center;padding:85px 20px 55px}.section-label{color:#a47c4c;letter-spacing:.2em;font-size:11px;font-weight:bold}
+.intro h2,.section-heading h2{font-family:"Yu Mincho","Noto Serif JP",serif;font-size:clamp(25px,4vw,36px);font-weight:500;margin:18px 0}
+.intro p{color:var(--muted);font-size:14px;line-height:2.2}
+.map-section{max-width:1200px;margin:0 auto;padding:20px 5% 90px}.section-heading{text-align:center;margin-bottom:35px}
+.section-heading p{font-size:13px;color:var(--muted)}.map-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:25px;align-items:stretch}
+.map-wrap{min-height:550px;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+#map{height:100%;min-height:550px;width:100%;z-index:1}.map-note{position:absolute;z-index:500;bottom:15px;left:15px;background:rgba(255,255,255,.94);padding:10px 14px;border-radius:9px;font-size:11px;box-shadow:0 2px 8px #0001}
+.spot-list{background:white;border-radius:18px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.05)}.spot-list h3{font-family:"Yu Mincho",serif;margin:0 0 6px;font-size:21px}
+.spot-list .sub{color:var(--muted);font-size:11px;margin-bottom:20px}.spot-item{display:flex;gap:13px;padding:15px 5px;border-bottom:1px solid #eee;cursor:pointer;transition:.2s}
+.spot-item:hover,.spot-item.active{background:#f6f7f1;border-radius:10px}.number{flex-shrink:0;width:29px;height:29px;background:var(--green);color:white;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:bold}
+.spot-item strong{display:block;font-size:13px;margin-bottom:5px}.spot-item small{color:var(--muted);font-size:11px}
+.detail-section{max-width:1000px;margin:0 auto;padding:0 5% 100px}.detail-card{background:white;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 10px 35px rgba(0,0,0,.07);min-height:340px}
+.detail-image{min-height:340px;background:#e5e5dc center/cover}.detail-content{padding:35px;display:flex;flex-direction:column;justify-content:center}
+.detail-tag{color:#a47c4c;font-size:11px;letter-spacing:.15em;font-weight:bold}.detail-content h3{font-family:"Yu Mincho",serif;font-size:25px;margin:13px 0}
+.detail-content p{color:#6d746e;font-size:13px;line-height:2}.info-line{font-size:12px;margin:6px 0}
+.map-link{display:inline-block;margin-top:20px;padding:12px 20px;background:var(--green);color:white;border-radius:30px;text-decoration:none;text-align:center;font-size:12px;width:fit-content}
+.route-section{background:#eaece3;padding:75px 5%;text-align:center}.route-inner{max-width:850px;margin:auto}
+.route-inner h2{font-family:"Yu Mincho",serif;font-weight:500;font-size:30px}.route-inner>p{color:var(--muted);font-size:13px;line-height:2}
+.route-steps{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:35px 0}
+.route-step{background:white;border-radius:12px;padding:17px;min-width:110px;font-size:12px}.route-arrow{color:#a47c4c;font-size:18px}
+.ending{background:var(--deep);color:white;text-align:center;padding:100px 20px}.ending h2{font-family:"Yu Mincho",serif;font-size:clamp(27px,5vw,42px);font-weight:500;line-height:1.7}
+.ending p{color:#d5dfd6;font-size:13px;line-height:2.2}footer{text-align:center;padding:25px;background:#182f25;color:#b5c3b9;font-size:10px}
+.custom-marker{background:var(--green);border:3px solid white;border-radius:50%;color:white;width:34px;height:34px;display:grid;place-items:center;font-weight:bold;box-shadow:0 2px 8px #0004}
+.custom-marker.selected{background:var(--orange);transform:scale(1.25)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.hero{height:650px;min-height:550px}.map-layout{grid-template-columns:1fr}#map,.map-wrap{min-height:400px;height:400px}.detail-card{grid-template-columns:1fr}.detail-image{min-height:230px}.detail-content{padding:25px}.route-steps{flex-direction:column}.route-arrow{transform:rotate(90deg)}.intro{padding-top:60px}}
+</style>
+</head>
+<body>
+<header><div class="logo">KYOTO SANGYO UNIVERSITY<span>OPEN CAMPUS AFTER MAP</span></div><div style="font-size:11px;letter-spacing:.1em">KYOTO / KAMIGAMO</div></header>
+<section class="hero"><div class="hero-content"><div class="eyebrow">OPEN CAMPUS SPECIAL</div><h1>帰り道まで、<br>キャンパスライフ。</h1><p>オープンキャンパス、お疲れさま！<br>せっかくここまで来たんだから、<br>ちょっと寄り道して帰らない？</p><button class="primary-btn" onclick="document.getElementById('map-section').scrollIntoView({behavior:'smooth'})">寄り道スポットを探す →</button></div><div class="scroll">SCROLL TO EXPLORE ↓</div></section>
+<section class="intro"><div class="section-label">YOUR LITTLE ADVENTURE</div><h2>大学の外にも、楽しみがある。</h2><p>おいしいものを食べたり、京都の街を歩いたり。<br>いつか大学生になった自分を想像しながら、<br>今日だけの寄り道を楽しんでみよう。</p></section>
+<section class="map-section" id="map-section"><div class="section-heading"><div class="section-label">SPOT MAP</div><h2>気になる場所を見つけよう。</h2><p>番号を追っても、好きな場所を選んでもOK！</p></div><div class="map-layout"><div class="map-wrap"><div id="map"></div><div class="map-note">📍 ピンをタップするとスポットの詳細が見られます</div></div><div class="spot-list"><h3>寄り道スポット</h3><div class="sub">PICK YOUR FAVORITE PLACE</div><div id="spot-list-items"></div></div></div></section>
+<section class="detail-section" id="detail-section"><div class="section-heading"><div class="section-label">SPOT INFORMATION</div><h2>今日の寄り道、どこにする？</h2><p>地図のピンを押して、気になる場所をチェック！</p></div><div class="detail-card"><div class="detail-image" id="detail-image"></div><div class="detail-content"><div class="detail-tag" id="detail-tag">WELCOME</div><h3 id="detail-title">お気に入りを見つけよう。</h3><p id="detail-description">地図上のピンや右側のスポット一覧から、気になる場所を選んでみてください。</p><div class="info-line" id="detail-access">🚶 アクセス情報</div><div class="info-line" id="detail-hours">🕒 営業時間・施設情報</div><a href="#" target="_blank" rel="noopener" class="map-link" id="detail-link">Google Mapsで見る →</a></div></div></section>
+<section class="route-section"><div class="route-inner"><div class="section-label">RECOMMENDED ROUTE</div><h2>おすすめの寄り道コース</h2><p>まずは大学から上賀茂エリアへ。<br>京都らしい景色とおいしいものを楽しもう。</p><div class="route-steps"><div class="route-step">🎓<br><b>大学出発</b></div><div class="route-arrow">→</div><div class="route-step">⛩️<br><b>上賀茂神社</b></div><div class="route-arrow">→</div><div class="route-step">🍡<br><b>やきもち</b></div><div class="route-arrow">→</div><div class="route-step">☕<br><b>カフェ休憩</b></div><div class="route-arrow">→</div><div class="route-step">🚃<br><b>帰路へ</b></div></div><p>※移動時間・営業時間は当日の状況を確認してください。<br>おすすめルートは一例です。自由に寄り道を楽しんでください。</p></div></section>
+<section class="ending"><div class="section-label" style="color:#e9b77d">SEE YOU AGAIN</div><h2>今日の寄り道が、<br>未来の大学生活の<br>はじまりになるかも。</h2><p>大学生になったら、また来よう。<br>その日が来るのを楽しみにしています。</p><button class="primary-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">TOPへ戻る ↑</button></section>
+<footer>KYOTO SANGYO UNIVERSITY · OPEN CAMPUS AFTER MAP<br><br>掲載情報は訪問前に各施設の公式情報をご確認ください。</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const spots=[
+{id:1,name:"京都産業大学",category:"START",lat:35.0717,lng:135.7358,description:"今日のオープンキャンパスの舞台！ここから寄り道の旅が始まります。未来のキャンパスライフを想像しながら出発しよう。",access:"出発地点",hours:"大学施設の利用条件は公式案内を確認",image:"https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80"},
+{id:2,name:"上賀茂神社",category:"HISTORY & CULTURE",lat:35.0597,lng:135.7521,description:"京都を代表する歴史ある神社。境内には自然も多く、ゆったりとした時間を過ごせます。大学から少し足を延ばして京都らしさを味わってみよう。",access:"大学から無料シャトルバスで約7分（運行日は要確認）",hours:"参拝時間・行事情報は公式サイトを確認",image:"https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=900&q=80"},
+{id:3,name:"神馬堂",category:"SWEETS",lat:35.0594,lng:135.7510,description:"上賀茂名物のやきもちで知られる和菓子店。京都らしいおやつを楽しみたい人におすすめ。売り切れの場合もあるので早めの訪問がおすすめです。",access:"上賀茂神社周辺",hours:"営業時間・定休日は訪問前に確認",image:"https://images.unsplash.com/photo-1582298538104-fe2e74c27f59?auto=format&fit=crop&w=900&q=80"},
+{id:4,name:"社家町・明神川",category:"KYOTO WALK",lat:35.0610,lng:135.7514,description:"上賀茂神社の周辺に広がる歴史ある街並み。明神川沿いを歩けば、京都の昔ながらの風景に出会えます。写真を撮りながらゆっくり散策してみて。",access:"上賀茂神社から徒歩圏内",hours:"屋外の街並み。住民の生活に配慮して散策",image:"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80"},
+{id:5,name:"あふひのテラス",category:"CAFE",lat:35.0599,lng:135.7516,description:"上賀茂神社周辺でカフェタイムを楽しみたいときの候補。散策の途中に一息ついて、今日のオープンキャンパスを振り返ってみよう。",access:"上賀茂神社周辺",hours:"営業日・営業時間は公式情報を確認",image:"https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=900&q=80"},
+{id:6,name:"賀茂川",category:"NATURE",lat:35.0618,lng:135.7480,description:"京都の自然を感じながら、のんびり過ごせる川辺。勉強や進路のことを少し忘れて、開放的な景色を楽しんでみてください。",access:"上賀茂エリアから徒歩圏内",hours:"屋外の散策スポット",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"}
+];
+const map=L.map("map").setView([35.064,135.744],14);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);
+const route=spots.filter(s=>s.id>=1&&s.id<=5);
+L.polyline(route.map(s=>[s.lat,s.lng]),{color:"#e9a45b",weight:4,opacity:.8,dashArray:"8 9"}).addTo(map);
+const markers={};
+spots.forEach(spot=>{
+const icon=L.divIcon({className:"",html:`<div class="custom-marker" id="marker-${spot.id}">${spot.id}</div>`,iconSize:[34,34],iconAnchor:[17,17]});
+const marker=L.marker([spot.lat,spot.lng],{icon}).addTo(map);
+marker.bindTooltip(spot.name);marker.on("click",()=>selectSpot(spot.id));markers[spot.id]=marker;
+});
+const listContainer=document.getElementById("spot-list-items");
+spots.forEach(spot=>{
+const item=document.createElement("div");item.className="spot-item";item.id=`spot-item-${spot.id}`;
+item.innerHTML=`<div class="number">${spot.id}</div><div><strong>${spot.name}</strong><small>${spot.category}</small></div>`;
+item.addEventListener("click",()=>selectSpot(spot.id));listContainer.appendChild(item);
+});
+function selectSpot(id){
+const spot=spots.find(s=>s.id===id);if(!spot)return;
+document.querySelectorAll(".spot-item").forEach(el=>el.classList.remove("active"));
+const selectedItem=document.getElementById(`spot-item-${id}`);if(selectedItem)selectedItem.classList.add("active");
+document.querySelectorAll(".custom-marker").forEach(el=>el.classList.remove("selected"));
+const selectedMarker=document.getElementById(`marker-${id}`);if(selectedMarker)selectedMarker.classList.add("selected");
+document.getElementById("detail-tag").textContent=spot.category;
+document.getElementById("detail-title").textContent=spot.name;
+document.getElementById("detail-description").textContent=spot.description;
+document.getElementById("detail-access").textContent="🚶 "+spot.access;
+document.getElementById("detail-hours").textContent="🕒 "+spot.hours;
+document.getElementById("detail-image").style.backgroundImage=`url("${spot.image}")`;
+document.getElementById("detail-link").href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name+" 京都")}`;
+map.flyTo([spot.lat,spot.lng],16,{duration:.8});
+if(window.innerWidth<760)document.getElementById("detail-section").scrollIntoView({behavior:"smooth",block:"start"});
+}
+selectSpot(2);
+map.fitBounds(L.latLngBounds(spots.map(s=>[s.lat,s.lng])),{padding:[35,35]});
+</script>
+</body>
+</html>
